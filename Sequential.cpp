@@ -1,20 +1,108 @@
-// MatrixMultiplication.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include<chrono>
 
-#include <iostream>
-
-int main()
-{
-    std::cout << "Hello World!\n";
+// Sequential Matrix Multiplication: C = A * B
+void matrix_multiplication_seq(const float* A, const float* B, float* C, int N) {
+    for (int i = 0; i < N; i++) {
+        for (int k = 0; k < N; k++) {
+            float temp = A[(size_t)i * N + k];
+            for (int j = 0; j < N; j++) {
+                C[(size_t)i * N + j] += temp * B[(size_t)k * N + j];
+            }
+        }
+    }
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
+int main() {
+    // Set matrix dimension
+    int N;
+    printf("Enter matrix dimension N (e.g., 512, 1024, 2048): ");
+    if (scanf_s("%d", &N) != 1 || N <= 0) {
+        printf("Error: Please enter a valid positive integer.\n");
+        return 1;
+    }
 
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+    int choice;
+    printf("Choose initialization method:\n");
+    printf("1. Random values (0-9)\n");
+    printf("2. Custom constant values\n");
+    printf("Enter choice (1 or 2): ");
+    if (scanf_s("%d", &choice) != 1 || (choice != 1 && choice != 2)) {
+        printf("Error: Invalid choice. Please enter 1 or 2.\n");
+        return 1;
+    }
+
+    unsigned int seed = 0;
+    float valA = 0.0f, valB = 0.0f;
+
+    if (choice == 1) {
+        printf("Enter random seed (e.g., 42): ");
+        if (scanf_s("%u", &seed) != 1) {
+            printf("Error: Please enter a valid positive integer seed.\n");
+            return 1;
+        }
+    }
+    else {
+        printf("Enter value for Matrix A and Matrix B (e.g., 1.5 2.0): ");
+        if (scanf_s("%f %f", &valA, &valB) != 2) {
+            printf("Error: Please enter two valid numbers.\n");
+            return 1;
+        }
+    }
+
+    size_t total_elements = (size_t)N * N;
+    size_t matrix_size = total_elements * sizeof(float);
+
+    float* A = (float*)malloc(matrix_size);
+    float* B = (float*)malloc(matrix_size);
+    float* C = (float*)malloc(matrix_size);
+
+    if (!A || !B || !C) {
+        printf("Error: Memory allocation failed!\n");
+        free(A); 
+        free(B); 
+        free(C);
+        return 1;
+    }
+
+    if (choice == 1) {
+        srand(seed);
+        for (size_t i = 0; i < total_elements; i++) {
+            A[i] = (float)(rand() % 10);
+            B[i] = (float)(rand() % 10);
+            C[i] = 0.0f;
+        }
+    }
+    else {
+        for (size_t i = 0; i < total_elements; i++) {
+            A[i] = valA;
+            B[i] = valB;
+            C[i] = 0.0f;
+        }
+    }
+
+    printf("=========================================\n");
+    printf("  Sequential Matrix Multiplication       \n");
+    printf("=========================================\n");
+    printf("Matrix Dimension: %d x %d\n", N, N);
+
+    // Timing only the computational core
+    clock_t start = clock();
+    matrix_multiplication_seq(A, B, C, N);
+    clock_t end = clock();
+
+    double Ts = (double)(end - start) / CLOCKS_PER_SEC;
+
+    printf("Sequential Time (Ts): %.6f seconds\n", Ts);
+    printf("Verification check: C[0] = %.2f, C[last] = %.2f\n", C[0], C[total_elements - 1]);
+    printf("=========================================\n");
+
+    // Clean up
+    free(A);
+    free(B);
+    free(C);
+
+    return 0;
+}
