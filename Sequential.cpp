@@ -25,7 +25,7 @@ int main() {
 
     printf("Enter matrix dimension N (512, 1024, 2048): ");
 
-    if (scanf_s("%d", &N) != 1 || N != 512 || N != 1024 || N != 2048) {
+    if (scanf_s("%d", &N) != 1 || (N != 512 && N != 1024 && N != 2048)) {
         printf("Error: Matrix dimension must be 512, 1024, 2048.\n");
         return 1;
     }
