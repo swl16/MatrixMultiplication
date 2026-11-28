@@ -18,9 +18,15 @@ void matrix_multiplication_seq(const float* A, const float* B, float* C, int N) 
 int main() {
     // Set matrix dimension
     int N;
-    printf("Enter matrix dimension N (e.g., 512, 1024, 2048): ");
-    if (scanf_s("%d", &N) != 1 || N <= 0) {
-        printf("Error: Please enter a valid positive integer.\n");
+    printf("Choose matrix dimension:\n");
+    printf("512 x 512\n");
+    printf("1024 x 1024\n");
+    printf("2048 x 2048\n");
+
+    printf("Enter matrix dimension N (512, 1024, 2048): ");
+
+    if (scanf_s("%d", &N) != 1 || N != 512 || N != 1024 || N != 2048) {
+        printf("Error: Matrix dimension must be 512, 1024, 2048.\n");
         return 1;
     }
 
