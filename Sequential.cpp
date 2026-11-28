@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include<chrono>
+#include <chrono>
 
 // Sequential Matrix Multiplication: C = A * B
 void matrix_multiplication_seq(const float* A, const float* B, float* C, int N) {
